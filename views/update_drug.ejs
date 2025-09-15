@@ -1,46 +1,89 @@
 <!-- add header -->
 <%- include('includes/_header') %>
-<!-- end header -->
-<!-- Main section -->
-<main id="main">
-  <a href="/manage">
-    <span><i class="fas fa-arrow-left"></i> All Drugs</span>
-  </a>
+    <!-- end header -->
 
-  <h2>Edit <%= drug.name %></h2>
-<p>Use the below form to edit <%= drug.name %></p>
- <!-- Update drug form -->
- <form method="POST" id="update_drug">
-    <div class="container d-flex flex-column align-items-stretch">
-        <div class="row mb-3 form-group justify-content-center">             
-            <label for="name" class="col-3 col-form-label">Drug Name</label>
-            <input type="hidden" name="id" value="<%= drug._id %>">
-            <input type="text" name="name" value="<%= drug.name %>" placeholder="Drug Name" class="col-xs-8 col-md-4">
-        </div>
-        <div class="row mb-3 form-group justify-content-center">
-            <label for="card" class="col-3 col-form-label">Tablets per Card</label>
-            <input type="number" name="card" value="<%= drug.card %>" placeholder="Tablets per Card" min="1" max="500" class="col-xs-8 col-md-4">
-        </div>
-        <div class="row mb-3 form-group justify-content-center">
-            <label for="pack" class="col-3 col-form-label">Tablets per Pack</label>
-            <input type="number" name="pack" value="<%= drug.pack %>" placeholder="Tablets per Pack" min="1" max="500" class="col-xs-8 col-md-4">
-        </div>
-        <div class="row mb-3 form-group justify-content-center">
-            <label for="perDay" class="col-3 col-form-label">Taken per day</label>
-            <input type="number" name="perDay" value="<%= drug.perDay %>" placeholder="Taken per day" min="1" max="500" class="col-xs-8 col-md-4">
-        </div>
-        <div class="row mb-3 form-group justify-content-center">             
-            <label for="dosage" class="col-3 col-form-label">Dosage</label>
-            <input type="text" id="dosage" name="dosage" value="<%= drug.dosage %>" placeholder="Dosage" class="col-md-4 col-xs-8" required>
-        </div>
+    <!-- Main section -->
+    <main id="main">
+        <a href="/manage">
+            <span><i class="fas fa-arrow-left"></i> All Drugs</span>
+        </a>
 
-        <div class="form-group">
-            <button type="submit">Edit Drug</button>
-        </div>
-    </div>
-</form>
-</main>
-<!-- End main section -->
-<!-- add footer -->
-<%- include('includes/_footer') %>
-<!-- end footer-->
+        <h2>Edit
+            <%= drug.name %>
+        </h2>
+        <p>Use the below form to edit
+            <%= drug.name %>
+        </p>
+
+        <!-- Update drug form -->
+        <form id="update_drug">
+            <div class="container d-flex flex-column align-items-stretch">
+                <div class="row mb-3 form-group justify-content-center">
+                    <label for="name" class="col-3 col-form-label">Drug Name</label>
+                    <input type="hidden" name="id" value="<%= drug._id %>">
+                    <input type="text" name="name" value="<%= drug.name %>" placeholder="Drug Name" class="col-xs-8 col-md-4">
+                </div>
+                <div class="row mb-3 form-group justify-content-center">
+                    <label for="card" class="col-3 col-form-label">Tablets per Card</label>
+                    <input type="number" name="card" value="<%= drug.card %>" placeholder="Tablets per Card" class="col-xs-8 col-md-4">
+                </div>
+                <div class="row mb-3 form-group justify-content-center">
+                    <label for="pack" class="col-3 col-form-label">Tablets per Pack</label>
+                    <input type="number" name="pack" value="<%= drug.pack %>" placeholder="Tablets per Pack" class="col-xs-8 col-md-4">
+                </div>
+                <div class="row mb-3 form-group justify-content-center">
+                    <label for="perDay" class="col-3 col-form-label">Taken per day</label>
+                    <input type="number" name="perDay" value="<%= drug.perDay %>" placeholder="Taken per day" class="col-xs-8 col-md-4">
+                </div>
+                <div class="row mb-3 form-group justify-content-center">
+                    <label for="dosage" class="col-3 col-form-label">Dosage</label>
+                    <input type="text" id="dosage" name="dosage" value="<%= drug.dosage %>" placeholder="Dosage" class="col-md-4 col-xs-8" required>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit">Edit Drug</button>
+                </div>
+            </div>
+        </form>
+    </main>
+    <!-- End main section -->
+
+    <!-- add footer -->
+    <%- include('includes/_footer') %>
+        <!-- end footer-->
+
+        <!-- Script update -->
+        <script>
+            document.getElementById("update_drug").addEventListener("submit", async function(e) {
+                e.preventDefault(); // chặn submit form mặc định
+
+                const id = this.querySelector("input[name='id']").value;
+                const formData = {
+                    name: this.name.value,
+                    card: this.card.value,
+                    pack: this.pack.value,
+                    perDay: this.perDay.value,
+                    dosage: this.dosage.value
+                };
+
+                try {
+                    const res = await fetch(`/api/drugs/${id}`, {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (res.ok) {
+                        alert("Update successfully!");
+                        window.location.href = "/manage"; // quay lại danh sách
+                    } else {
+                        const data = await res.json();
+                        alert("Update failed: " + (data.message || res.statusText));
+                    }
+                } catch (err) {
+                    alert("Error: " + err.message);
+                }
+            });
+        </script>
